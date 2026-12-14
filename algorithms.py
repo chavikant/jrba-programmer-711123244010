@@ -43,3 +43,24 @@ def merge_sort(items, key=None):
     result.extend(right[j:])
 
     return result
+# AI-assisted (ChatGPT), checked by me.
+def find_duplicates(ids):
+    """Return repeated IDs once each in sorted order."""
+    seen = set()
+    duplicates = set()
+
+    for parcel_id in ids:
+        if parcel_id in seen:
+            duplicates.add(parcel_id)
+        seen.add(parcel_id)
+
+    return sorted(duplicates)
+# AI-assisted (ChatGPT), checked by me.
+def top_k_heaviest(parcels, k):
+    """Return IDs of the k heaviest parcels."""
+    if k <= 0:
+        return []
+
+    ordered = sorted(parcels, key=lambda p: (-p[1], p[0]))
+    return [p[0] for p in ordered[:k]]
+
