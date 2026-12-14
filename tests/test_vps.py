@@ -49,3 +49,17 @@ def test_add_line_independent_lists():
     assert len(first) == 1
     assert len(second) == 1
     assert second[0]["amount"] == 90
+
+# AI-assisted (ChatGPT); verification pending.
+def test_invoice_total():
+    result = billing.invoice_total([
+        {"amount": 3000},
+        {"amount": 2500}
+    ])
+
+    assert result == {
+        "subtotal": 5500,
+        "discount": 275,
+        "gst": 940,
+        "total": 6165
+    }
