@@ -93,3 +93,61 @@ class FragileParcel(StandardParcel):
 
     def charge(self):
         return super().charge() + 25
+
+# AI-assisted (ChatGPT); verification pending.
+def make_parcel(parcel_id, sender, destination, weight_kg, service):
+    classes = {
+        "standard": StandardParcel,
+        "express": ExpressParcel,
+        "fragile": FragileParcel
+    }
+
+    service_name = service.strip().lower()
+
+    if service_name not in classes:
+        raise ValueError(f"Unknown service: {service_name}")
+
+    return classes[service_name](
+        parcel_id, sender, destination, weight_kg
+    )
+
+# AI-assisted (ChatGPT); verification pending.
+class Hub:
+    def __init__(self, name):
+        self.name = name
+        self.parcels = {}
+
+    def add(self, parcel):
+        if parcel.parcel_id in self.parcels:
+            raise ValueError(f"Duplicate parcel id: {parcel.parcel_id}")
+
+        self.parcels[parcel.parcel_id] = parcel
+
+    def find(self, parcel_id):
+        return self.parcels.get(parcel_id)
+
+    def parcels_for(self, destination):
+        return [
+            p for p in self.parcels.values()
+            if p.destination == destination
+        ]
+
+    def count_by_status(self):
+        counts = {}
+
+        for parcel in self.parcels.values():
+            counts[parcel.status] = counts.get(parcel.status, 0) + 1
+
+        return counts
+
+    def total_revenue(self):
+        return sum(
+            p.charge() for p in self.parcels.values()
+            if p.status != "RETURNED"
+        )
+
+    def __len__(self):
+        return len(self.parcels)
+
+    def __iter__(self):
+        return iter(self.parcels.values())
