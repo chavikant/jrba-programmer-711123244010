@@ -63,3 +63,66 @@ def test_invoice_total():
         "gst": 940,
         "total": 6165
     }
+
+def test_binary_search_missing():
+    assert algorithms.binary_search([1, 3, 5], 4) == -1
+
+
+def test_merge_sort():
+    assert algorithms.merge_sort([5, 2, 8, 1]) == [1, 2, 5, 8]
+
+
+def test_find_duplicates():
+    assert algorithms.find_duplicates(["A", "B", "A", "C", "B"]) == ["A", "B"]
+
+
+# AI-assisted (ChatGPT); verification pending.
+def test_invalid_parcel_weight():
+    with pytest.raises(ValueError):
+        models.make_parcel("VPS1001", "Shop", "Madurai", 35, "standard")
+
+
+def test_fragile_inheritance():
+    p = models.make_parcel("VPS1003", "Shop", "Karur", 12, "fragile")
+    assert isinstance(p, models.StandardParcel)
+    assert p.charge() == 305
+
+
+def test_invalid_status():
+    p = models.make_parcel("VPS1001", "Shop", "Madurai", 2, "standard")
+    with pytest.raises(models.InvalidStatusError):
+        p.mark_returned()
+
+
+# AI-assisted (ChatGPT); verification pending.
+def test_rejected_line_numbers():
+    hub, rejected = vps.load_bookings("data/bookings.csv")
+    assert len(hub) == 11
+    assert [r["line"] for r in rejected] == [5, 9, 10, 12, 13, 18, 20]
+
+
+def test_export_json(tmp_path):
+    output = tmp_path / "report.json"
+    assert vps.main(["export", "data/bookings.csv", str(output)]) == 0
+    assert output.exists()
+
+
+def test_missing_file(capsys):
+    assert vps.main(["summary", "missing.csv"]) == 1
+    assert "Error: file not found: missing.csv" in capsys.readouterr().err
+
+
+# AI-assisted (ChatGPT); verification pending.
+def test_empty_invoice():
+    assert billing.invoice_total([]) == {
+        "subtotal": 0,
+        "discount": 0,
+        "gst": 0,
+        "total": 0
+    }
+
+
+def test_single_line_invoice():
+    assert billing.invoice_total([{"amount": 4000}])["total"] == 4720
+
+
